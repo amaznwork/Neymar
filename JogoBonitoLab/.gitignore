@@ -1,0 +1,4 @@
+# Godot 4 cache / imports internos
+.godot/
+/android/
+*.tmp

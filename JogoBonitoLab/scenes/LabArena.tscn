@@ -1,0 +1,151 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Shader" path="res://scenes/materials/lab_floor.gdshader" id="1_floor"]
+[ext_resource type="Shader" path="res://scenes/materials/ball.gdshader" id="2_ball"]
+[ext_resource type="PackedScene" path="res://player/Player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scenes/lab_camera.gd" id="4_cam"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.012, 0.018, 0.045, 1)
+sky_horizon_color = Color(0.07, 0.09, 0.15, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.01, 0.012, 0.016, 1)
+ground_horizon_color = Color(0.06, 0.075, 0.11, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_color = Color(0.32, 0.38, 0.5, 1)
+ambient_light_sky_contribution = 0.6
+ambient_light_energy = 0.55
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 1.05
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.35
+glow_strength = 0.9
+glow_bloom = 0.04
+fog_enabled = true
+fog_light_color = Color(0.06, 0.08, 0.13, 1)
+fog_density = 0.006
+fog_sky_affect = 0.4
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.08
+
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+render_priority = 0
+shader = ExtResource("1_floor")
+
+[sub_resource type="PlaneMesh" id="Mesh_floor"]
+material = SubResource("Mat_floor")
+size = Vector2(30, 30)
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_x"]
+size = Vector3(30.6, 1.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_z"]
+size = Vector3(0.3, 1.2, 30.6)
+
+[sub_resource type="PhysicsMaterial" id="Phys_ball"]
+friction = 0.7
+bounce = 0.55
+
+[sub_resource type="SphereShape3D" id="Shape_ball"]
+radius = 0.11
+
+[sub_resource type="ShaderMaterial" id="Mat_ball"]
+render_priority = 0
+shader = ExtResource("2_ball")
+
+[sub_resource type="SphereMesh" id="Mesh_ball"]
+material = SubResource("Mat_ball")
+radius = 0.11
+height = 0.22
+radial_segments = 48
+rings = 24
+
+[node name="LabArena" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, -120, 0)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 2.0
+light_specular = 0.8
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.2
+shadow_blur = 1.2
+directional_shadow_mode = 2
+directional_shadow_max_distance = 30.0
+
+[node name="RimLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-28, 60, 0)
+light_color = Color(0.52, 0.68, 1, 1)
+light_energy = 0.9
+light_specular = 1.2
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("Shape_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("Mesh_floor")
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="North" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -15.15)
+shape = SubResource("Shape_wall_x")
+
+[node name="South" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 15.15)
+shape = SubResource("Shape_wall_x")
+
+[node name="East" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.15, 0.6, 0)
+shape = SubResource("Shape_wall_z")
+
+[node name="West" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.15, 0.6, 0)
+shape = SubResource("Shape_wall_z")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="Ball" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, -1.2)
+mass = 0.43
+physics_material_override = SubResource("Phys_ball")
+continuous_cd = true
+linear_damp = 0.25
+angular_damp = 0.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ball"]
+shape = SubResource("Shape_ball")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ball"]
+mesh = SubResource("Mesh_ball")
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("4_cam")
+target_path = NodePath("../Player")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+current = true
+fov = 55.0
+near = 0.03
+far = 200.0

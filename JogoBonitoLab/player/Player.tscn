@@ -1,0 +1,92 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://player/virtual_joystick.gd" id="2_joy"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_body"]
+radius = 0.3
+height = 1.8
+
+[sub_resource type="StyleBoxFlat" id="Style_debug"]
+bg_color = Color(0, 0, 0, 0.6)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="LabelSettings" id="LS_state"]
+font_size = 20
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.8)
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Shape_body")
+
+[node name="ModelRoot" type="Node3D" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="DebugToggle" type="Button" parent="HUD"]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 142.0
+offset_bottom = 52.0
+focus_mode = 0
+text = "DEBUG ▾"
+
+[node name="DebugPanel" type="PanelContainer" parent="HUD"]
+anchor_bottom = 0.6
+offset_left = 12.0
+offset_top = 58.0
+offset_right = 572.0
+theme_override_styles/panel = SubResource("Style_debug")
+
+[node name="Margin" type="MarginContainer" parent="HUD/DebugPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="Scroll" type="ScrollContainer" parent="HUD/DebugPanel/Margin"]
+layout_mode = 2
+
+[node name="DebugLabel" type="Label" parent="HUD/DebugPanel/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 1, 0.85, 1)
+theme_override_font_sizes/font_size = 13
+text = "Inspeccionando modelo..."
+
+[node name="StateLabel" type="Label" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -520.0
+offset_top = 14.0
+offset_right = -16.0
+offset_bottom = 44.0
+grow_horizontal = 0
+mouse_filter = 2
+text = "IDLE"
+label_settings = SubResource("LS_state")
+horizontal_alignment = 2
+
+[node name="VirtualJoystick" type="Control" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -304.0
+offset_right = 304.0
+offset_bottom = -24.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("2_joy")
