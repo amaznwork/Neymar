@@ -1,0 +1,179 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://player/touch_controls.gd" id="1_tc"]
+
+[sub_resource type="StyleBoxFlat" id="Style_neymar"]
+bg_color = Color(0.08, 0.1, 0.13, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.77, 0.12, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Style_neymar_pressed"]
+bg_color = Color(0.96, 0.77, 0.12, 0.45)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.4, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Style_kick"]
+bg_color = Color(0.14, 0.08, 0.1, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.35, 0.28, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Style_kick_pressed"]
+bg_color = Color(0.95, 0.35, 0.28, 0.45)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.6, 0.55, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Style_util"]
+bg_color = Color(0.08, 0.12, 0.15, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.75, 0.95, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="TouchControls" type="Control"]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -352.0
+offset_top = -234.0
+offset_right = -16.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("1_tc")
+
+[node name="Grid" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="BtnSombrero" type="Button" parent="Grid"]
+custom_minimum_size = Vector2(164, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Style_neymar")
+theme_override_styles/hover = SubResource("Style_neymar")
+theme_override_styles/pressed = SubResource("Style_neymar_pressed")
+text = "1 · Sombrero"
+
+[node name="BtnElastica" type="Button" parent="Grid"]
+custom_minimum_size = Vector2(164, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Style_neymar")
+theme_override_styles/hover = SubResource("Style_neymar")
+theme_override_styles/pressed = SubResource("Style_neymar_pressed")
+text = "2 · Elástica"
+
+[node name="BtnStepover" type="Button" parent="Grid"]
+custom_minimum_size = Vector2(164, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Style_neymar")
+theme_override_styles/hover = SubResource("Style_neymar")
+theme_override_styles/pressed = SubResource("Style_neymar_pressed")
+text = "3 · Stepover"
+
+[node name="BtnRegate" type="Button" parent="Grid"]
+custom_minimum_size = Vector2(164, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Style_neymar")
+theme_override_styles/hover = SubResource("Style_neymar")
+theme_override_styles/pressed = SubResource("Style_neymar_pressed")
+text = "4 · Regate"
+
+[node name="BtnHocusPocus" type="Button" parent="Grid"]
+custom_minimum_size = Vector2(164, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Style_neymar")
+theme_override_styles/hover = SubResource("Style_neymar")
+theme_override_styles/pressed = SubResource("Style_neymar_pressed")
+text = "5 · Hocus Pocus"
+
+[node name="BtnChutar" type="Button" parent="Grid"]
+custom_minimum_size = Vector2(164, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Style_kick")
+theme_override_styles/hover = SubResource("Style_kick")
+theme_override_styles/pressed = SubResource("Style_kick_pressed")
+text = "6 · Chutar"
+
+[node name="BtnChilena" type="Button" parent="Grid"]
+custom_minimum_size = Vector2(164, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Style_kick")
+theme_override_styles/hover = SubResource("Style_kick")
+theme_override_styles/pressed = SubResource("Style_kick_pressed")
+text = "7 · Chilena"
+
+[node name="BtnResetBall" type="Button" parent="Grid"]
+custom_minimum_size = Vector2(164, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Style_util")
+theme_override_styles/hover = SubResource("Style_util")
+theme_override_styles/pressed = SubResource("Style_util")
+text = "R · Traer Balón"

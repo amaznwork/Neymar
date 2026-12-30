@@ -126,7 +126,7 @@ shape = SubResource("Shape_wall_z")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 
-[node name="Ball" type="RigidBody3D" parent="."]
+[node name="Ball" type="RigidBody3D" parent="." groups=["ball"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, -1.2)
 mass = 0.43
 physics_material_override = SubResource("Phys_ball")

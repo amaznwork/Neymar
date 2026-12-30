@@ -6,26 +6,29 @@ jugador estilo Jogo Bonito / FC 27 que después se exportará a otro proyecto.
 ## Estructura
 ```
 project.godot
-scenes/LabArena.tscn          escena principal (suelo 30x30, luces nocturnas, balón, cámara)
-scenes/lab_camera.gd          cámara orbital de seguimiento + presets de inspección
-scenes/materials/*.gdshader   césped/cuadrícula y balón PBR procedurales
-player/Player.tscn            CharacterBody3D + HUD (debug, joystick)
-player/player.gd              carga e inspección del .glb + locomoción
-player/virtual_joystick.gd    joystick virtual provisional
-player/assets/player.glb      ← coloca aquí tu modelo
+scenes/LabArena.tscn                escena principal (suelo 30x30, luces nocturnas, balón, cámara)
+scenes/lab_camera.gd                cámara orbital de seguimiento + presets de inspección
+scenes/materials/*.gdshader         césped/cuadrícula y balón PBR procedurales
+player/Player.tscn                  CharacterBody3D + HUD (debug, joystick, TouchControls)
+player/player.gd                    inspección, carga de animaciones Neymar (recorte T-Pose), locomoción y física de balón
+player/TouchControls.tscn           botones táctiles de regates (5 Neymar + Chutar + Chilena + Traer Balón)
+player/virtual_joystick.gd          joystick virtual provisional
+player/assets/player.glb            modelo base retargeteado con SkeletonProfileHumanoid
+player/assets/player_bonemap.tres   BoneMap del jugador
+player/assets/anims/                neymar_skill_01..05.fbx (AnimationLibrary retargeteadas, Hips X/Z bloqueado)
 ```
 
 ## Uso
-1. Copia el modelo a `player/assets/player.glb` y abre el proyecto en el editor una vez (o ejecuta
-   `godot --headless --path . --import`) para que se importe.
-2. Ejecuta. El informe (animaciones, huesos con marcas ◆CABELLO / ◆ROPA, meshes/materiales) sale
+1. Abre el proyecto en Godot 4.8 (o ejecuta `godot --headless --path . --import` si añades nuevos assets).
+2. Ejecuta. El informe (animaciones, skills de Neymar con recorte de T-Pose, huesos y materiales) sale
    en consola y en el panel DEBUG (arriba a la izquierda, con scroll).
-3. Sin `player.glb` aparece un maniquí amarillo y un aviso, así la escena sigue funcionando.
 
 ## Controles
 | Acción | Táctil | Escritorio |
 |---|---|---|
 | Moverse | joystick (abajo a la izquierda): anillo interior = caminar, medio = trotar, borde = correr | WASD (trotar), +Shift correr, +Ctrl caminar |
+| Regates y remates | botones abajo a la derecha (Sombrero, Elástica, Stepover, Regate, Hocus Pocus, Chutar, Chilena) | teclas `1`–`7` |
+| Traer balón al frente | botón `R · Traer Balón` | tecla `R` |
 | Orbitar la cámara | arrastrar con 1 dedo fuera del HUD | arrastrar con clic izquierdo |
 | Zoom | pellizcar | rueda |
 | Subir/bajar el foco (pies ↔ cabello) | arrastrar en vertical con 2 dedos | Shift + rueda |

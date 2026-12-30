@@ -54,9 +54,85 @@ const CLOTH_KEYWORDS := ["cloth", "shirt", "camis", "jersey", "sleeve", "manga",
 @export var anim_blend_time := 0.2
 @export var force_loop_locomotion := true
 
+const NEYMAR_LIB_NAME := &"neymar"
+const NEYMAR_SKILL_PATHS := {
+	&"neymar_skill_01": "res://player/assets/anims/neymar_skill_01.fbx",
+	&"neymar_skill_02": "res://player/assets/anims/neymar_skill_02.fbx",
+	&"neymar_skill_03": "res://player/assets/anims/neymar_skill_03.fbx",
+	&"neymar_skill_04": "res://player/assets/anims/neymar_skill_04.fbx",
+	&"neymar_skill_05": "res://player/assets/anims/neymar_skill_05.fbx",
+}
+
+## Configuración de habilidades: animación, etiqueta, movilidad durante el regate
+## e impulsos sincronizados sobre el balón (en coordenadas locales del jugador).
+const SKILL_CONFIG := {
+	&"neymar_skill_01": {
+		"anim": "neymar/neymar_skill_01",
+		"label": "Sombrero",
+		"move_factor": 0.35,
+		"impulses": [
+			{"time": 0.45, "forward": 2.9, "right": 0.25, "up": 5.3, "spin": Vector3(-6.0, 0.0, 0.0)},
+		],
+	},
+	&"neymar_skill_02": {
+		"anim": "neymar/neymar_skill_02",
+		"label": "Elástica",
+		"move_factor": 0.4,
+		"impulses": [
+			{"time": 0.32, "forward": 1.6, "right": 2.6, "up": 0.35, "spin": Vector3(0.0, -5.0, -4.0)},
+			{"time": 0.58, "forward": 4.8, "right": -3.0, "up": 0.45, "spin": Vector3(-3.0, 7.0, 4.0)},
+		],
+	},
+	&"neymar_skill_03": {
+		"anim": "neymar/neymar_skill_03",
+		"label": "Stepover",
+		"move_factor": 0.4,
+		"impulses": [
+			{"time": 0.62, "forward": 4.6, "right": 1.7, "up": 0.35, "spin": Vector3(-4.0, -3.0, -2.0)},
+		],
+	},
+	&"neymar_skill_04": {
+		"anim": "neymar/neymar_skill_04",
+		"label": "Regate",
+		"move_factor": 0.45,
+		"impulses": [
+			{"time": 0.32, "forward": 2.2, "right": -1.3, "up": 0.25, "spin": Vector3(-2.0, 3.0, 0.0)},
+			{"time": 0.80, "forward": 4.0, "right": 1.5, "up": 0.35, "spin": Vector3(-3.0, -3.0, 0.0)},
+		],
+	},
+	&"neymar_skill_05": {
+		"anim": "neymar/neymar_skill_05",
+		"label": "Hocus Pocus",
+		"move_factor": 0.35,
+		"impulses": [
+			{"time": 0.50, "forward": 4.2, "right": -1.9, "up": 2.3, "spin": Vector3(-5.0, 6.0, 3.0)},
+		],
+	},
+	&"kick_soccerball": {
+		"anim": "kick_soccerball",
+		"label": "Chutar",
+		"move_factor": 0.0,
+		"impulses": [
+			{"time": 0.26, "forward": 11.2, "right": 0.0, "up": 3.2, "spin": Vector3(-8.0, 0.0, 0.0)},
+		],
+	},
+	&"flying_bicycle_kick": {
+		"anim": "flying_bicycle_kick",
+		"label": "Chilena",
+		"move_factor": 0.0,
+		"impulses": [
+			{"time": 0.30, "forward": 9.0, "right": 0.0, "up": 5.2, "spin": Vector3(-10.0, 0.0, 0.0)},
+		],
+	},
+}
+
 @export_group("Balón")
 ## Multiplicador de la velocidad que el jugador transmite al balón al tocarlo (conducción simple).
 @export var ball_push_factor := 1.25
+## Distancia máxima horizontal (m) para que un regate/chute conecte físicamente con el balón.
+@export var ball_skill_range := 2.4
+## Tiempo de transición (s) al entrar en una habilidad/regate.
+@export var skill_blend_time := 0.12
 
 @export_group("Debug")
 @export var debug_visible := true
@@ -68,6 +144,7 @@ const CLOTH_KEYWORDS := ["cloth", "shirt", "camis", "jersey", "sleeve", "manga",
 @onready var debug_toggle: Button = $HUD/DebugToggle
 @onready var state_label: Label = $HUD/StateLabel
 @onready var joystick: Control = $HUD/VirtualJoystick
+@onready var touch_controls: Control = get_node_or_null("HUD/TouchControls") as Control
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var model: Node3D
@@ -79,12 +156,22 @@ var loco := {"idle": "", "walk": "", "jog": "", "run": ""}
 var gait := "idle"
 var report_text := ""
 var _current_anim := ""
+var _active_skill: StringName = &""
+var _skill_time := 0.0
+var _skill_duration := 0.0
+var _pending_impulses: Array[Dictionary] = []
+var _neymar_trim_info: Dictionary = {} # skill_id -> {trim_sec, length, tracks}
+var _ball: RigidBody3D
 
 
 func _ready() -> void:
 	_load_model()
 	_scan_model()
+	_load_neymar_skill_libraries()
 	_resolve_locomotion_animations()
+	_ball = _find_ball()
+	if anim_player and not anim_player.animation_finished.is_connected(_on_animation_finished):
+		anim_player.animation_finished.connect(_on_animation_finished)
 	report_text = _build_report()
 	if print_report_to_console:
 		print(report_text)
@@ -97,6 +184,11 @@ func _ready() -> void:
 		debug_toggle.add_to_group(&"camera_block")
 		debug_toggle.pressed.connect(_on_debug_toggle_pressed)
 		_refresh_toggle_text()
+	if touch_controls:
+		if touch_controls.has_signal("skill_pressed"):
+			touch_controls.skill_pressed.connect(trigger_skill)
+		if touch_controls.has_signal("reset_ball_pressed"):
+			touch_controls.reset_ball_pressed.connect(reset_ball_in_front)
 	if state_label == null or joystick == null:
 		push_warning("Player: faltan nodos del HUD (StateLabel / VirtualJoystick).")
 	_play_gait("idle", 1.0)
@@ -171,12 +263,261 @@ func _scan_node(n: Node) -> void:
 		_scan_node(c)
 
 
+# =========================================================================== librerías Neymar (QuickMagic)
+
+func _load_neymar_skill_libraries() -> void:
+	if anim_player == null:
+		return
+	var neymar_lib := AnimationLibrary.new()
+	var loaded_count := 0
+	for skill_id in NEYMAR_SKILL_PATHS:
+		var path: String = NEYMAR_SKILL_PATHS[skill_id]
+		if not ResourceLoader.exists(path):
+			push_warning("Player: no se encontró la librería de habilidad '%s'." % path)
+			continue
+		var res := load(path)
+		var src_anim: Animation = null
+		if res is AnimationLibrary:
+			var lib := res as AnimationLibrary
+			var list := lib.get_animation_list()
+			if not list.is_empty():
+				src_anim = lib.get_animation(list[0])
+		elif res is PackedScene:
+			var temp := (res as PackedScene).instantiate()
+			var temp_ap := _find_first_animation_player(temp)
+			if temp_ap and not temp_ap.get_animation_list().is_empty():
+				src_anim = temp_ap.get_animation(temp_ap.get_animation_list()[0])
+			temp.free()
+		if src_anim == null:
+			push_warning("Player: '%s' no contiene ninguna animación válida." % path)
+			continue
+		var anim := src_anim.duplicate(true) as Animation
+		var trim_sec := _trim_initial_t_pose(anim)
+		_lock_hips_horizontal(anim)
+		anim.loop_mode = Animation.LOOP_NONE
+		neymar_lib.add_animation(skill_id, anim)
+		_neymar_trim_info[skill_id] = {
+			"trim_sec": trim_sec,
+			"length": anim.length,
+			"tracks": anim.get_track_count(),
+		}
+		loaded_count += 1
+	if loaded_count > 0:
+		if anim_player.has_animation_library(NEYMAR_LIB_NAME):
+			anim_player.remove_animation_library(NEYMAR_LIB_NAME)
+		anim_player.add_animation_library(NEYMAR_LIB_NAME, neymar_lib)
+
+
+func _find_first_animation_player(root_node: Node) -> AnimationPlayer:
+	if root_node is AnimationPlayer:
+		return root_node as AnimationPlayer
+	for c in root_node.get_children():
+		var found := _find_first_animation_player(c)
+		if found:
+			return found
+	return null
+
+
+## Detecta y recorta la T-Pose inicial de QuickMagic (frame 0 / primeros fotogramas)
+## desplazando todas las pistas para que t=0 arranque directo en la jugada.
+func _trim_initial_t_pose(anim: Animation) -> float:
+	var arm_tracks: Array[int] = []
+	for t in anim.get_track_count():
+		if anim.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+			continue
+		var p := String(anim.track_get_path(t))
+		if p.ends_with(":LeftUpperArm") or p.ends_with(":RightUpperArm"):
+			arm_tracks.append(t)
+	if arm_tracks.is_empty():
+		return 0.0
+
+	# Verificar si t=0 tiene los brazos en T-Pose respecto a la pose activa (t=0.25s).
+	var t_pose_detected := false
+	var first_action_time := 0.0
+	for t in arm_tracks:
+		var kc := anim.track_get_key_count(t)
+		if kc < 3:
+			continue
+		var q0: Quaternion = anim.rotation_track_interpolate(t, 0.0)
+		var q_ref: Quaternion = anim.rotation_track_interpolate(t, minf(0.25, anim.length * 0.25))
+		# Un salto brusco > 12° desde t=0 hasta t=0.25s indica T-Pose inicial.
+		if q0.angle_to(q_ref) < deg_to_rad(12.0):
+			continue
+		for k in range(1, kc):
+			var kt := anim.track_get_key_time(t, k)
+			if kt > 0.35:
+				break
+			var qk: Quaternion = anim.track_get_key_value(t, k)
+			if q0.angle_to(qk) >= deg_to_rad(8.0):
+				t_pose_detected = true
+				first_action_time = maxf(first_action_time, kt)
+				break
+
+	if not t_pose_detected or first_action_time <= 0.0:
+		return 0.0
+
+	# Pequeño margen (+0.01s) para saltar limpio el escalón entre T-Pose y primer frame real.
+	var trim_time := minf(first_action_time + 0.01, anim.length * 0.25)
+	for t in anim.get_track_count():
+		var ty := anim.track_get_type(t)
+		if ty != Animation.TYPE_POSITION_3D and ty != Animation.TYPE_ROTATION_3D and ty != Animation.TYPE_SCALE_3D:
+			continue
+		var start_val: Variant
+		match ty:
+			Animation.TYPE_POSITION_3D:
+				start_val = anim.position_track_interpolate(t, trim_time)
+			Animation.TYPE_ROTATION_3D:
+				start_val = anim.rotation_track_interpolate(t, trim_time)
+			Animation.TYPE_SCALE_3D:
+				start_val = anim.scale_track_interpolate(t, trim_time)
+		var kept_times: Array[float] = [0.0]
+		var kept_vals: Array = [start_val]
+		for k in anim.track_get_key_count(t):
+			var kt := anim.track_get_key_time(t, k)
+			if kt > trim_time + 0.0005:
+				kept_times.append(kt - trim_time)
+				kept_vals.append(anim.track_get_key_value(t, k))
+		for k in range(anim.track_get_key_count(t) - 1, -1, -1):
+			anim.track_remove_key(t, k)
+		for idx in kept_times.size():
+			match ty:
+				Animation.TYPE_POSITION_3D:
+					anim.position_track_insert_key(t, kept_times[idx], kept_vals[idx])
+				Animation.TYPE_ROTATION_3D:
+					anim.rotation_track_insert_key(t, kept_times[idx], kept_vals[idx])
+				Animation.TYPE_SCALE_3D:
+					anim.scale_track_insert_key(t, kept_times[idx], kept_vals[idx])
+	anim.length = maxf(0.1, anim.length - trim_time)
+	return trim_time
+
+
+## Doble seguro en runtime: mantiene Hips X/Z en 0.0 conservando la altura vertical Y.
+func _lock_hips_horizontal(anim: Animation) -> void:
+	for t in anim.get_track_count():
+		if anim.track_get_type(t) != Animation.TYPE_POSITION_3D:
+			continue
+		if String(anim.track_get_path(t)).ends_with(":Hips"):
+			for k in anim.track_get_key_count(t):
+				var p: Vector3 = anim.track_get_key_value(t, k)
+				p.x = 0.0
+				p.z = 0.0
+				anim.track_set_key_value(t, k, p)
+
+
+# =========================================================================== habilidades / regates
+
+func trigger_skill(skill_id: StringName) -> bool:
+	if anim_player == null or not SKILL_CONFIG.has(skill_id):
+		return false
+	var cfg: Dictionary = SKILL_CONFIG[skill_id]
+	var anim_name: String = cfg["anim"]
+	if not anim_player.has_animation(anim_name):
+		push_warning("Player: animación de habilidad '%s' no disponible." % anim_name)
+		return false
+	var a := anim_player.get_animation(anim_name)
+	_active_skill = skill_id
+	_skill_time = 0.0
+	_skill_duration = a.length if a else 1.0
+	_pending_impulses.clear()
+	for evt in cfg.get("impulses", []):
+		_pending_impulses.append((evt as Dictionary).duplicate())
+	anim_player.speed_scale = 1.0
+	anim_player.play(anim_name, skill_blend_time)
+	_current_anim = anim_name
+	if touch_controls and touch_controls.has_method("set_active_skill"):
+		touch_controls.set_active_skill(skill_id)
+	return true
+
+
+func is_performing_skill() -> bool:
+	return _active_skill != &""
+
+
+func _end_skill() -> void:
+	_active_skill = &""
+	_skill_time = 0.0
+	_skill_duration = 0.0
+	_pending_impulses.clear()
+	if touch_controls and touch_controls.has_method("set_active_skill"):
+		touch_controls.set_active_skill(&"")
+
+
+func _on_animation_finished(anim_name: StringName) -> void:
+	if _active_skill != &"":
+		var cfg: Dictionary = SKILL_CONFIG.get(_active_skill, {})
+		if String(anim_name) == String(cfg.get("anim", "")):
+			_end_skill()
+
+
+func _find_ball() -> RigidBody3D:
+	if is_instance_valid(_ball):
+		return _ball
+	var balls := get_tree().get_nodes_in_group(&"ball")
+	for b in balls:
+		if b is RigidBody3D:
+			_ball = b as RigidBody3D
+			return _ball
+	var parent := get_parent()
+	if parent:
+		var candidate := parent.get_node_or_null("Ball") as RigidBody3D
+		if candidate:
+			_ball = candidate
+			return _ball
+	return null
+
+
+func _apply_ball_skill_impulse(evt: Dictionary) -> void:
+	var ball := _find_ball()
+	if ball == null:
+		return
+	var offset := ball.global_position - global_position
+	var horiz_dist := Vector2(offset.x, offset.z).length()
+	if horiz_dist > ball_skill_range:
+		return
+	var fwd := -global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length_squared() > 0.0001 else Vector3.FORWARD
+	var right := global_basis.x
+	right.y = 0.0
+	right = right.normalized() if right.length_squared() > 0.0001 else Vector3.RIGHT
+	var target_vel: Vector3 = (
+		fwd * float(evt.get("forward", 0.0))
+		+ right * float(evt.get("right", 0.0))
+		+ Vector3.UP * float(evt.get("up", 0.0))
+	)
+	ball.sleeping = false
+	# Amortiguar velocidad previa para que el regate responda limpio y predecible.
+	ball.linear_velocity *= 0.25
+	ball.apply_central_impulse(target_vel * ball.mass)
+	var local_spin: Vector3 = evt.get("spin", Vector3.ZERO)
+	if local_spin.length_squared() > 0.0:
+		var world_spin := global_basis * local_spin
+		ball.apply_torque_impulse(world_spin * ball.mass * 0.035)
+
+
+func reset_ball_in_front() -> void:
+	var ball := _find_ball()
+	if ball == null:
+		return
+	var fwd := -global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length_squared() > 0.0001 else Vector3.FORWARD
+	ball.linear_velocity = Vector3.ZERO
+	ball.angular_velocity = Vector3.ZERO
+	ball.global_position = global_position + fwd * 1.1 + Vector3(0.0, 0.14, 0.0)
+	ball.sleeping = false
+
+
 # =========================================================================== animaciones
 
 func _resolve_locomotion_animations() -> void:
 	if anim_player == null:
 		return
-	var names := Array(anim_player.get_animation_list())
+	# Usar solo animaciones base del .glb para locomoción (no habilidades de la librería neymar).
+	var names: Array = []
+	for n in anim_player.get_animation_list():
+		if not String(n).begins_with(String(NEYMAR_LIB_NAME) + "/"):
+			names.append(n)
 	var used: Array = []
 	var overrides := {"idle": anim_idle, "walk": anim_walk, "jog": anim_jog, "run": anim_run}
 	for g in ["idle", "walk", "jog", "run"]:
@@ -278,6 +619,18 @@ func _physics_process(delta: float) -> void:
 		"jog": target_speed = jog_speed
 		"run": target_speed = run_speed
 
+	if _active_skill != &"":
+		var cfg: Dictionary = SKILL_CONFIG.get(_active_skill, {})
+		var move_factor := float(cfg.get("move_factor", 0.0))
+		target_speed *= move_factor
+		_skill_time += delta
+		for i in range(_pending_impulses.size() - 1, -1, -1):
+			if _skill_time >= float(_pending_impulses[i].get("time", 0.0)):
+				_apply_ball_skill_impulse(_pending_impulses[i])
+				_pending_impulses.remove_at(i)
+		if _skill_time >= _skill_duration:
+			_end_skill()
+
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
 	var desired := dir * target_speed
 	var rate := acceleration if desired.length_squared() > hv.length_squared() else deceleration
@@ -289,14 +642,22 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= gravity * delta
 
-	if dir.length_squared() > 0.0:
+	if dir.length_squared() > 0.0 and (_active_skill == &"" or float(SKILL_CONFIG.get(_active_skill, {}).get("move_factor", 0.0)) > 0.0):
 		var target_yaw := atan2(-dir.x, -dir.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
+		var yaw_rate := turn_speed * (0.45 if _active_skill != &"" else 1.0)
+		rotation.y = lerp_angle(rotation.y, target_yaw, 1.0 - exp(-yaw_rate * delta))
 
 	move_and_slide()
-	_push_rigid_bodies(hv)
+	if _active_skill == &"":
+		_push_rigid_bodies(hv)
 
 	var speed := hv.length()
+	if _active_skill != &"":
+		var skill_label: String = SKILL_CONFIG.get(_active_skill, {}).get("label", String(_active_skill))
+		if state_label:
+			state_label.text = "SKILL: %s  (%.1fs / %.1fs)" % [skill_label.to_upper(), _skill_time, _skill_duration]
+		return
+
 	gait = target_gait
 	if target_gait == "idle" and speed > 0.25:
 		gait = "walk" # frenando: seguir caminando hasta pararse
@@ -390,6 +751,13 @@ func _build_report() -> String:
 			L.append("   - %s  (%.2fs, %s, %d pistas)" % [n, a.length if a else 0.0, loop_txt, a.get_track_count() if a else 0])
 		L.append("   Mapeo locomoción → idle: %s | walk: %s | jog: %s | run: %s" % [
 			_or_dash(loco["idle"]), _or_dash(loco["walk"]), _or_dash(loco["jog"]), _or_dash(loco["run"])])
+		if not _neymar_trim_info.is_empty():
+			L.append("   Skills Neymar cargadas (%d) con recorte T-Pose:" % _neymar_trim_info.size())
+			for sid in _neymar_trim_info:
+				var info: Dictionary = _neymar_trim_info[sid]
+				var lbl: String = SKILL_CONFIG.get(sid, {}).get("label", String(sid))
+				L.append("     • %s (%s): %.2fs (T-Pose recortada: %.0f ms, %d pistas)" % [
+					lbl, sid, info["length"], float(info["trim_sec"]) * 1000.0, info["tracks"]])
 	else:
 		L.append("[A] ANIMACIONES: no se encontró AnimationPlayer en el modelo.")
 	L.append("")

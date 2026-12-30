@@ -1,8 +1,9 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://player/virtual_joystick.gd" id="2_joy"]
 [ext_resource type="PackedScene" path="res://player/assets/player.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://player/TouchControls.tscn" id="4_touch"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.3
@@ -94,3 +95,5 @@ offset_bottom = -24.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("2_joy")
+
+[node name="TouchControls" parent="HUD" instance=ExtResource("4_touch")]
