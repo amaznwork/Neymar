@@ -35,6 +35,10 @@ player/assets/anims/                neymar_skill_01..05.fbx (AnimationLibrary re
 | Presets | botones Cuerpo / Camiseta / Cabello / Pies / Frente ⇄ Espalda | igual |
 
 ## Ajustes útiles (Inspector del nodo Player)
-- `model_yaw_offset_deg`: pon 180 si el modelo mira hacia atrás.
+- **Integración portátil (`res://player/` 100% autocontenida):**
+  - `ball_path` (`NodePath`): apunta al `RigidBody3D` del balón en el juego destino (opcional; si queda vacío busca grupo `"ball"` o hermano `"Ball"`).
+  - `camera_path` (`NodePath`): apunta a la `Camera3D` activa (opcional; si queda vacío usa la cámara del Viewport).
+  - `enable_builtin_touch_ui` (`bool`): pon `false` al integrar en un proyecto con su propio HUD y controla al jugador por código con `set_external_move_input(Vector2)`, `trigger_skill(StringName)` y `get_available_skills()`.
+- `model_yaw_offset_deg`: 180° por defecto (alineado con `-Z` de Godot).
 - `anim_idle/walk/jog/run`: fuerza nombres de animación si la autodetección falla.
 - `walk_speed / jog_speed / run_speed`, `jog_threshold / run_threshold`.

@@ -63,49 +63,54 @@ const NEYMAR_SKILL_PATHS := {
 	&"neymar_skill_05": "res://player/assets/anims/neymar_skill_05.fbx",
 }
 
-## Configuración de habilidades: animación, etiqueta, movilidad durante el regate
-## e impulsos sincronizados sobre el balón (en coordenadas locales del jugador).
+## Configuración de habilidades sincronizada con la cinemática real de los pies:
+## - anchor: seguimiento suave de BallAnchor durante el amague/preparación
+## - chilena_autopase: autopase vertical suave cuando el balón está en el suelo
+## - impulses: impulsos sincronizados sobre el balón (usando la dirección de avance original)
 const SKILL_CONFIG := {
 	&"neymar_skill_01": {
 		"anim": "neymar/neymar_skill_01",
 		"label": "Sombrero",
-		"move_factor": 0.35,
+		"move_factor": 0.25,
+		"anchor": {"start": 0.0, "end": 1.88, "foot": "mid", "lat_scale": 0.35, "fwd_offset": 0.42, "stiffness": 11.5},
 		"impulses": [
-			{"time": 0.45, "forward": 2.9, "right": 0.25, "up": 5.3, "spin": Vector3(-6.0, 0.0, 0.0)},
+			{"time": 1.90, "forward": 3.8, "right": 0.12, "up": 6.6, "spin": Vector3(-11.0, 0.0, 0.0), "use_skill_forward": true, "ignore_collision_sec": 0.55},
 		],
 	},
 	&"neymar_skill_02": {
 		"anim": "neymar/neymar_skill_02",
 		"label": "Elástica",
-		"move_factor": 0.4,
+		"move_factor": 0.35,
+		"anchor": {"start": 0.0, "end": 2.45, "foot": "right", "lat_scale": 0.85, "fwd_offset": 0.58, "stiffness": 12.5},
 		"impulses": [
-			{"time": 0.32, "forward": 1.6, "right": 2.6, "up": 0.35, "spin": Vector3(0.0, -5.0, -4.0)},
-			{"time": 0.58, "forward": 4.8, "right": -3.0, "up": 0.45, "spin": Vector3(-3.0, 7.0, 4.0)},
+			{"time": 2.50, "forward": 4.6, "right": -0.9, "up": 0.25, "spin": Vector3(-4.0, 6.0, 3.0), "use_skill_forward": true, "ignore_collision_sec": 0.30},
 		],
 	},
 	&"neymar_skill_03": {
 		"anim": "neymar/neymar_skill_03",
 		"label": "Stepover",
-		"move_factor": 0.4,
+		"move_factor": 0.35,
+		"anchor": {"start": 0.0, "end": 2.35, "foot": "mid", "lat_scale": 0.65, "fwd_offset": 0.60, "stiffness": 11.5},
 		"impulses": [
-			{"time": 0.62, "forward": 4.6, "right": 1.7, "up": 0.35, "spin": Vector3(-4.0, -3.0, -2.0)},
+			{"time": 2.40, "forward": 4.8, "right": 1.1, "up": 0.25, "spin": Vector3(-4.0, -4.0, -2.0), "use_skill_forward": true, "ignore_collision_sec": 0.30},
 		],
 	},
 	&"neymar_skill_04": {
 		"anim": "neymar/neymar_skill_04",
 		"label": "Regate",
-		"move_factor": 0.45,
+		"move_factor": 0.40,
+		"anchor": {"start": 0.0, "end": 2.35, "foot": "right", "lat_scale": 0.80, "fwd_offset": 0.58, "stiffness": 12.5},
 		"impulses": [
-			{"time": 0.32, "forward": 2.2, "right": -1.3, "up": 0.25, "spin": Vector3(-2.0, 3.0, 0.0)},
-			{"time": 0.80, "forward": 4.0, "right": 1.5, "up": 0.35, "spin": Vector3(-3.0, -3.0, 0.0)},
+			{"time": 2.40, "forward": 4.5, "right": 0.7, "up": 0.25, "spin": Vector3(-4.0, -3.0, 0.0), "use_skill_forward": true, "ignore_collision_sec": 0.30},
 		],
 	},
 	&"neymar_skill_05": {
 		"anim": "neymar/neymar_skill_05",
 		"label": "Hocus Pocus",
 		"move_factor": 0.35,
+		"anchor": {"start": 0.0, "end": 1.60, "foot": "right", "lat_scale": 0.85, "fwd_offset": 0.52, "stiffness": 12.5},
 		"impulses": [
-			{"time": 0.50, "forward": 4.2, "right": -1.9, "up": 2.3, "spin": Vector3(-5.0, 6.0, 3.0)},
+			{"time": 1.66, "forward": 4.6, "right": -1.4, "up": 2.4, "spin": Vector3(-6.0, 7.0, 3.0), "use_skill_forward": true, "ignore_collision_sec": 0.35},
 		],
 	},
 	&"kick_soccerball": {
@@ -113,24 +118,41 @@ const SKILL_CONFIG := {
 		"label": "Chutar",
 		"move_factor": 0.0,
 		"impulses": [
-			{"time": 0.26, "forward": 11.2, "right": 0.0, "up": 3.2, "spin": Vector3(-8.0, 0.0, 0.0)},
+			{"time": 0.28, "forward": 11.5, "right": 0.0, "up": 3.2, "spin": Vector3(-8.0, 0.0, 0.0), "use_skill_forward": true, "ignore_collision_sec": 0.30},
 		],
 	},
 	&"flying_bicycle_kick": {
 		"anim": "flying_bicycle_kick",
 		"label": "Chilena",
 		"move_factor": 0.0,
+		"chilena_autopase": true,
+		"chilena_strike_time": 0.36,
 		"impulses": [
-			{"time": 0.30, "forward": 9.0, "right": 0.0, "up": 5.2, "spin": Vector3(-10.0, 0.0, 0.0)},
+			{"time": 0.36, "forward": 10.5, "right": 0.0, "up": 4.2, "spin": Vector3(-12.0, 0.0, 0.0), "use_skill_forward": true, "ignore_collision_sec": 0.35},
 		],
 	},
 }
+
+@export_group("Integración portátil")
+## Ruta opcional al balón (RigidBody3D). Si se deja vacío busca grupo "ball" o nodo hermano "Ball".
+@export var ball_path: NodePath
+## Ruta opcional a la Camera3D activa. Si se deja vacío usa la cámara del Viewport.
+@export var camera_path: NodePath
+## Muestra u oculta el HUD táctil integrado (Joystick, TouchControls y panel Debug).
+## Pon false al integrar res://player/ en un proyecto con su propio HUD.
+@export var enable_builtin_touch_ui: bool = true:
+	set(value):
+		enable_builtin_touch_ui = value
+		if is_node_ready():
+			_apply_builtin_ui_visibility()
 
 @export_group("Balón")
 ## Multiplicador de la velocidad que el jugador transmite al balón al tocarlo (conducción simple).
 @export var ball_push_factor := 1.25
 ## Distancia máxima horizontal (m) para que un regate/chute conecte físicamente con el balón.
 @export var ball_skill_range := 2.4
+## Radio nominal del balón (m) para calcular la altura de apoyo y el rodado del BallAnchor.
+@export var ball_radius := 0.11
 ## Tiempo de transición (s) al entrar en una habilidad/regate.
 @export var skill_blend_time := 0.12
 
@@ -139,11 +161,13 @@ const SKILL_CONFIG := {
 @export var print_report_to_console := true
 
 @onready var model_root: Node3D = $ModelRoot
-@onready var debug_panel: Control = $HUD/DebugPanel
-@onready var debug_label: Label = $HUD/DebugPanel/Margin/Scroll/DebugLabel
-@onready var debug_toggle: Button = $HUD/DebugToggle
-@onready var state_label: Label = $HUD/StateLabel
-@onready var joystick: Control = $HUD/VirtualJoystick
+@onready var ball_anchor: Marker3D = get_node_or_null("BallAnchor") as Marker3D
+@onready var hud_layer: CanvasLayer = get_node_or_null("HUD") as CanvasLayer
+@onready var debug_panel: Control = get_node_or_null("HUD/DebugPanel") as Control
+@onready var debug_label: Label = get_node_or_null("HUD/DebugPanel/Margin/Scroll/DebugLabel") as Label
+@onready var debug_toggle: Button = get_node_or_null("HUD/DebugToggle") as Button
+@onready var state_label: Label = get_node_or_null("HUD/StateLabel") as Label
+@onready var joystick: Control = get_node_or_null("HUD/VirtualJoystick") as Control
 @onready var touch_controls: Control = get_node_or_null("HUD/TouchControls") as Control
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
@@ -159,17 +183,33 @@ var _current_anim := ""
 var _active_skill: StringName = &""
 var _skill_time := 0.0
 var _skill_duration := 0.0
+var _skill_has_ball := false
+var _skill_forward := Vector3.FORWARD
+var _skill_right := Vector3.RIGHT
 var _pending_impulses: Array[Dictionary] = []
 var _neymar_trim_info: Dictionary = {} # skill_id -> {trim_sec, length, tracks}
 var _ball: RigidBody3D
+var _camera: Camera3D
+var _external_move_input := Vector2.ZERO
+var _ignored_ball: RigidBody3D
+var _ball_collision_ignore_timer := 0.0
+var _left_foot_bone := -1
+var _right_foot_bone := -1
 
 
 func _ready() -> void:
+	if ball_anchor == null:
+		ball_anchor = Marker3D.new()
+		ball_anchor.name = "BallAnchor"
+		ball_anchor.position = Vector3(0.0, ball_radius, -0.6)
+		add_child(ball_anchor)
 	_load_model()
 	_scan_model()
+	_cache_foot_bones()
 	_load_neymar_skill_libraries()
 	_resolve_locomotion_animations()
 	_ball = _find_ball()
+	_camera = _get_active_camera()
 	if anim_player and not anim_player.animation_finished.is_connected(_on_animation_finished):
 		anim_player.animation_finished.connect(_on_animation_finished)
 	report_text = _build_report()
@@ -189,9 +229,47 @@ func _ready() -> void:
 			touch_controls.skill_pressed.connect(trigger_skill)
 		if touch_controls.has_signal("reset_ball_pressed"):
 			touch_controls.reset_ball_pressed.connect(reset_ball_in_front)
-	if state_label == null or joystick == null:
-		push_warning("Player: faltan nodos del HUD (StateLabel / VirtualJoystick).")
+	_apply_builtin_ui_visibility()
 	_play_gait("idle", 1.0)
+
+
+func _apply_builtin_ui_visibility() -> void:
+	if hud_layer:
+		hud_layer.visible = enable_builtin_touch_ui
+	if joystick:
+		joystick.visible = enable_builtin_touch_ui
+		joystick.set_process_input(enable_builtin_touch_ui)
+	if touch_controls:
+		touch_controls.visible = enable_builtin_touch_ui
+		touch_controls.set_process_unhandled_key_input(enable_builtin_touch_ui)
+	if debug_panel:
+		debug_panel.visible = enable_builtin_touch_ui and debug_visible
+	if debug_toggle:
+		debug_toggle.visible = enable_builtin_touch_ui
+	if state_label:
+		state_label.visible = enable_builtin_touch_ui
+
+
+func _cache_foot_bones() -> void:
+	_left_foot_bone = -1
+	_right_foot_bone = -1
+	if skeletons.is_empty():
+		return
+	var sk := skeletons[0]
+	_left_foot_bone = sk.find_bone("LeftFoot")
+	_right_foot_bone = sk.find_bone("RightFoot")
+
+
+## API portátil para que un HUD externo controle el movimiento (x: izq/der, y: arriba/abajo como joystick 2D).
+func set_external_move_input(input_vec: Vector2) -> void:
+	_external_move_input = input_vec.limit_length(1.0)
+
+
+func get_available_skills() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for k in SKILL_CONFIG.keys():
+		out.append(k as StringName)
+	return out
 
 
 # =========================================================================== modelo
@@ -418,9 +496,24 @@ func trigger_skill(skill_id: StringName) -> bool:
 	_active_skill = skill_id
 	_skill_time = 0.0
 	_skill_duration = a.length if a else 1.0
+	_skill_forward = _get_planar_forward()
+	_skill_right = _get_planar_right()
 	_pending_impulses.clear()
 	for evt in cfg.get("impulses", []):
 		_pending_impulses.append((evt as Dictionary).duplicate())
+
+	var ball := _find_ball()
+	_skill_has_ball = false
+	if ball != null:
+		var offset := ball.global_position - global_position
+		_skill_has_ball = Vector2(offset.x, offset.z).length() <= ball_skill_range
+		if _skill_has_ball:
+			# Chilena: si el balón está en el suelo cerca del jugador, aplicar autopase vertical suave
+			# para elevarlo a la altura del torso justo al instante del remate aéreo.
+			if cfg.get("chilena_autopase", false) and ball.global_position.y < 0.45:
+				var strike_t := float(cfg.get("chilena_strike_time", 0.36))
+				_launch_chilena_autopase(ball, strike_t)
+
 	anim_player.speed_scale = 1.0
 	anim_player.play(anim_name, skill_blend_time)
 	_current_anim = anim_name
@@ -437,6 +530,7 @@ func _end_skill() -> void:
 	_active_skill = &""
 	_skill_time = 0.0
 	_skill_duration = 0.0
+	_skill_has_ball = false
 	_pending_impulses.clear()
 	if touch_controls and touch_controls.has_method("set_active_skill"):
 		touch_controls.set_active_skill(&"")
@@ -449,7 +543,24 @@ func _on_animation_finished(anim_name: StringName) -> void:
 			_end_skill()
 
 
+func _get_planar_forward() -> Vector3:
+	var f := -global_basis.z
+	f.y = 0.0
+	return f.normalized() if f.length_squared() > 0.0001 else Vector3.FORWARD
+
+
+func _get_planar_right() -> Vector3:
+	var r := global_basis.x
+	r.y = 0.0
+	return r.normalized() if r.length_squared() > 0.0001 else Vector3.RIGHT
+
+
 func _find_ball() -> RigidBody3D:
+	if not ball_path.is_empty():
+		var from_path := get_node_or_null(ball_path) as RigidBody3D
+		if from_path:
+			_ball = from_path
+			return _ball
 	if is_instance_valid(_ball):
 		return _ball
 	var balls := get_tree().get_nodes_in_group(&"ball")
@@ -466,32 +577,140 @@ func _find_ball() -> RigidBody3D:
 	return null
 
 
+func _get_active_camera() -> Camera3D:
+	if not camera_path.is_empty():
+		var from_path := get_node_or_null(camera_path) as Camera3D
+		if from_path:
+			_camera = from_path
+			return _camera
+	var vp := get_viewport()
+	if vp:
+		return vp.get_camera_3d()
+	return null
+
+
+func _set_ball_collision_ignored(ball: RigidBody3D, duration: float) -> void:
+	if ball == null:
+		return
+	if _ignored_ball != null and _ignored_ball != ball and is_instance_valid(_ignored_ball):
+		remove_collision_exception_with(_ignored_ball)
+	if _ignored_ball != ball:
+		add_collision_exception_with(ball)
+		_ignored_ball = ball
+	_ball_collision_ignore_timer = maxf(_ball_collision_ignore_timer, duration)
+
+
+func _tick_ball_collision_exception(delta: float) -> void:
+	if _ignored_ball == null:
+		return
+	if not is_instance_valid(_ignored_ball):
+		_ignored_ball = null
+		_ball_collision_ignore_timer = 0.0
+		return
+	_ball_collision_ignore_timer -= delta
+	if _ball_collision_ignore_timer <= 0.0:
+		remove_collision_exception_with(_ignored_ball)
+		_ignored_ball = null
+		_ball_collision_ignore_timer = 0.0
+
+
+## Autopase vertical suave para la Chilena: eleva el balón desde el césped hacia el punto
+## exacto de impacto aéreo a la altura del torso en `strike_time` segundos.
+func _launch_chilena_autopase(ball: RigidBody3D, strike_time: float) -> void:
+	var dt := maxf(strike_time, 0.2)
+	var strike_pos := global_position + _skill_forward * 0.95 + _skill_right * 0.08 + Vector3(0.0, 1.15, 0.0)
+	var dxz := Vector3(strike_pos.x - ball.global_position.x, 0.0, strike_pos.z - ball.global_position.z)
+	var v_xz := (dxz / dt).limit_length(4.5) * 1.05
+	var dy := maxf(0.45, strike_pos.y - ball.global_position.y)
+	# Compensar ligeramente la amortiguación lineal del balón para alcanzar la altura del torso.
+	var v_y := ((dy + 0.5 * gravity * dt * dt) / dt) * 1.08
+	ball.sleeping = false
+	ball.linear_velocity = Vector3(v_xz.x, v_y, v_xz.z)
+	ball.angular_velocity = _skill_right * -6.0
+	_set_ball_collision_ignored(ball, dt + 0.30)
+
+
+## Seguimiento suave del BallAnchor durante los regates en conducción y preparación del Sombrero.
+## Calcula la posición lateral real de los pies desde GeneralSkeleton y guía físicamente el balón.
+func _update_ball_anchor_follow(cfg: Dictionary, delta: float) -> void:
+	if not _skill_has_ball or ball_anchor == null:
+		return
+	var anchor_cfg: Dictionary = cfg.get("anchor", {})
+	if anchor_cfg.is_empty():
+		return
+	var t_start := float(anchor_cfg.get("start", 0.0))
+	var t_end := float(anchor_cfg.get("end", 0.0))
+	if _skill_time < t_start or _skill_time > t_end:
+		return
+	var ball := _find_ball()
+	if ball == null:
+		return
+
+	var foot_x := _sample_local_foot_x(String(anchor_cfg.get("foot", "mid")))
+	var lat_scale := float(anchor_cfg.get("lat_scale", 0.65))
+	var fwd_offset := float(anchor_cfg.get("fwd_offset", 0.58))
+	var target_local := Vector3(clampf(foot_x * lat_scale, -0.58, 0.58), ball_radius, -fwd_offset)
+	ball_anchor.position = ball_anchor.position.lerp(target_local, 1.0 - exp(-18.0 * delta))
+
+	var to_anchor := ball_anchor.global_position - ball.global_position
+	to_anchor.y = 0.0
+	var stiffness := float(anchor_cfg.get("stiffness", 12.0))
+	var desired_v := (to_anchor * stiffness).limit_length(7.0)
+	var blend := 1.0 - exp(-14.0 * delta)
+	ball.sleeping = false
+	ball.linear_velocity.x = lerpf(ball.linear_velocity.x, desired_v.x, blend)
+	ball.linear_velocity.z = lerpf(ball.linear_velocity.z, desired_v.z, blend)
+	# Rodado físico acorde al desplazamiento lateral/frontal sobre el césped.
+	if ball_radius > 0.01:
+		ball.angular_velocity = Vector3(ball.linear_velocity.z / ball_radius, 0.0, -ball.linear_velocity.x / ball_radius)
+	_set_ball_collision_ignored(ball, 0.15)
+
+
+func _sample_local_foot_x(foot_mode: String) -> float:
+	if skeletons.is_empty():
+		return 0.0
+	var sk := skeletons[0]
+	var to_player := global_transform.affine_inverse() * sk.global_transform
+	var lx := 0.0
+	var rx := 0.0
+	if _left_foot_bone >= 0:
+		lx = (to_player * sk.get_bone_global_pose(_left_foot_bone).origin).x
+	if _right_foot_bone >= 0:
+		rx = (to_player * sk.get_bone_global_pose(_right_foot_bone).origin).x
+	match foot_mode:
+		"right": return rx
+		"left": return lx
+		_: return (lx + rx) * 0.5
+
+
 func _apply_ball_skill_impulse(evt: Dictionary) -> void:
 	var ball := _find_ball()
 	if ball == null:
 		return
 	var offset := ball.global_position - global_position
 	var horiz_dist := Vector2(offset.x, offset.z).length()
-	if horiz_dist > ball_skill_range:
+	if not _skill_has_ball and horiz_dist > ball_skill_range:
 		return
-	var fwd := -global_basis.z
-	fwd.y = 0.0
-	fwd = fwd.normalized() if fwd.length_squared() > 0.0001 else Vector3.FORWARD
-	var right := global_basis.x
-	right.y = 0.0
-	right = right.normalized() if right.length_squared() > 0.0001 else Vector3.RIGHT
+	if horiz_dist > ball_skill_range * 1.45:
+		return
+	var use_orig := bool(evt.get("use_skill_forward", true))
+	var fwd := _skill_forward if use_orig else _get_planar_forward()
+	var right := _skill_right if use_orig else _get_planar_right()
 	var target_vel: Vector3 = (
 		fwd * float(evt.get("forward", 0.0))
 		+ right * float(evt.get("right", 0.0))
 		+ Vector3.UP * float(evt.get("up", 0.0))
 	)
+	var ignore_sec := float(evt.get("ignore_collision_sec", 0.30))
+	if ignore_sec > 0.0:
+		_set_ball_collision_ignored(ball, ignore_sec)
 	ball.sleeping = false
-	# Amortiguar velocidad previa para que el regate responda limpio y predecible.
-	ball.linear_velocity *= 0.25
+	# Amortiguar velocidad previa para que el toque/remate salga en la dirección exacta deseada.
+	ball.linear_velocity *= 0.15
 	ball.apply_central_impulse(target_vel * ball.mass)
 	var local_spin: Vector3 = evt.get("spin", Vector3.ZERO)
 	if local_spin.length_squared() > 0.0:
-		var world_spin := global_basis * local_spin
+		var world_spin := right * local_spin.x + Vector3.UP * local_spin.y + (-fwd) * local_spin.z
 		ball.apply_torque_impulse(world_spin * ball.mass * 0.035)
 
 
@@ -499,12 +718,14 @@ func reset_ball_in_front() -> void:
 	var ball := _find_ball()
 	if ball == null:
 		return
-	var fwd := -global_basis.z
-	fwd.y = 0.0
-	fwd = fwd.normalized() if fwd.length_squared() > 0.0001 else Vector3.FORWARD
+	if _ignored_ball == ball and is_instance_valid(ball):
+		remove_collision_exception_with(ball)
+		_ignored_ball = null
+		_ball_collision_ignore_timer = 0.0
+	var fwd := _get_planar_forward()
 	ball.linear_velocity = Vector3.ZERO
 	ball.angular_velocity = Vector3.ZERO
-	ball.global_position = global_position + fwd * 1.1 + Vector3(0.0, 0.14, 0.0)
+	ball.global_position = global_position + fwd * 1.05 + Vector3(0.0, ball_radius + 0.03, 0.0)
 	ball.sleeping = false
 
 
@@ -590,13 +811,15 @@ func _play_gait(g: String, speed_scale: float) -> void:
 # =========================================================================== movimiento
 
 func _physics_process(delta: float) -> void:
+	_tick_ball_collision_exception(delta)
+
 	var input := _read_input()
 	var mag := minf(input.length(), 1.0)
 	var target_gait := _gait_from_input(mag)
 
 	var dir := Vector3.ZERO
 	if target_gait != "idle":
-		var cam := get_viewport().get_camera_3d()
+		var cam := _get_active_camera()
 		var fwd := Vector3.FORWARD
 		var right := Vector3.RIGHT
 		if cam:
@@ -624,6 +847,7 @@ func _physics_process(delta: float) -> void:
 		var move_factor := float(cfg.get("move_factor", 0.0))
 		target_speed *= move_factor
 		_skill_time += delta
+		_update_ball_anchor_follow(cfg, delta)
 		for i in range(_pending_impulses.size() - 1, -1, -1):
 			if _skill_time >= float(_pending_impulses[i].get("time", 0.0)):
 				_apply_ball_skill_impulse(_pending_impulses[i])
@@ -675,8 +899,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _read_input() -> Vector2:
+	if _external_move_input.length_squared() >= 0.0001:
+		return _external_move_input
 	var v := Vector2.ZERO
-	if joystick and "output" in joystick:
+	if enable_builtin_touch_ui and joystick and "output" in joystick:
 		v = joystick.output
 	if v.length_squared() < 0.0001:
 		var k := Vector2(
@@ -725,11 +951,15 @@ func _push_rigid_bodies(hv: Vector3) -> void:
 # =========================================================================== debug
 
 func _on_debug_toggle_pressed() -> void:
+	if debug_panel == null:
+		return
 	debug_panel.visible = not debug_panel.visible
 	_refresh_toggle_text()
 
 
 func _refresh_toggle_text() -> void:
+	if debug_toggle == null or debug_panel == null:
+		return
 	debug_toggle.text = "DEBUG ▾" if debug_panel.visible else "DEBUG ▸"
 
 
