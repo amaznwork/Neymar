@@ -18,13 +18,20 @@ const ANIM_KEYWORDS := {
 	"jog": ["jog", "trot", "slow_run", "slowrun", "light_run", "run_slow"],
 	"run": ["sprint", "run", "corr", "fast"],
 }
+## Palabras a evitar al autodetectar (salvo que no haya otra opción).
+const ANIM_AVOID := {
+	"idle": ["fallen", "fall", "dead", "down", "lay", "lie", "sit", "knock"],
+	"walk": ["backward", "back", "reverse"],
+	"jog": ["backward", "back", "reverse"],
+	"run": ["backward", "back", "reverse"],
+}
 const HAIR_KEYWORDS := ["hair", "pelo", "cabello", "ponytail", "braid", "trenza", "dread", "bang", "fleco", "pony"]
 const CLOTH_KEYWORDS := ["cloth", "shirt", "camis", "jersey", "sleeve", "manga", "short", "skirt", "cape",
 	"coat", "jacket", "collar", "cuello", "sock", "media", "tie", "spring", "jiggle", "phys", "dyn", "sim"]
 
 @export_file("*.glb", "*.gltf", "*.tscn", "*.scn") var model_path: String = MODEL_PATH_DEFAULT
-## Rotación extra del modelo si el .glb no mira hacia -Z (Godot forward). Prueba 180.
-@export var model_yaw_offset_deg := 0.0
+## Rotación extra del modelo (los .glb glTF/Mixamo suelen mirar hacia +Z; 180° lo alinea con -Z de Godot).
+@export var model_yaw_offset_deg := 180.0
 
 @export_group("Velocidades (m/s)")
 @export var walk_speed := 1.7
@@ -98,6 +105,14 @@ func _ready() -> void:
 # =========================================================================== modelo
 
 func _load_model() -> void:
+	var existing := model_root.get_node_or_null("Model") as Node3D
+	if existing != null and model_path == MODEL_PATH_DEFAULT:
+		model = existing
+		model_loaded_from_file = true
+		model_root.rotation_degrees.y = model_yaw_offset_deg
+		return
+	if existing != null:
+		existing.queue_free()
 	if model_path != "" and ResourceLoader.exists(model_path):
 		var res := load(model_path)
 		if res is PackedScene:
@@ -172,7 +187,7 @@ func _resolve_locomotion_animations() -> void:
 			else:
 				push_warning("Player: la animación forzada '%s' (%s) no existe." % [forced, g])
 		if loco[g] == "":
-			loco[g] = _find_anim(names, ANIM_KEYWORDS[g], used)
+			loco[g] = _find_anim(names, ANIM_KEYWORDS[g], ANIM_AVOID[g], used)
 		if loco[g] != "":
 			used.append(loco[g])
 	# Fallbacks para que siempre haya algo que reproducir al moverse.
@@ -191,15 +206,29 @@ func _resolve_locomotion_animations() -> void:
 					a.loop_mode = Animation.LOOP_LINEAR
 
 
-func _find_anim(names: Array, keys: Array, exclude: Array) -> String:
-	for k in keys:
+func _find_anim(names: Array, keys: Array, avoid: Array, exclude: Array) -> String:
+	var best := ""
+	var best_score := -1000
+	for ki in keys.size():
+		var k: String = keys[ki]
 		for n in names:
 			var s := String(n)
 			if s in exclude:
 				continue
-			if s.to_lower().contains(k):
-				return s
-	return ""
+			var low := s.to_lower()
+			if not low.contains(k):
+				continue
+			var score := 100 - ki * 10
+			if _matches_any(low, avoid):
+				score -= 80
+			if low.contains("forward") or low.contains("fwd"):
+				score += 15
+			if low.contains("diagonal"):
+				score -= 5
+			if score > best_score:
+				best_score = score
+				best = s
+	return best
 
 
 func _play_gait(g: String, speed_scale: float) -> void:
@@ -271,8 +300,13 @@ func _physics_process(delta: float) -> void:
 	gait = target_gait
 	if target_gait == "idle" and speed > 0.25:
 		gait = "walk" # frenando: seguir caminando hasta pararse
-	var ref := {"idle": 1.0, "walk": walk_speed, "jog": jog_speed, "run": run_speed}
-	var anim_scale := 1.0 if gait == "idle" else clampf(speed / float(ref[gait]), 0.6, 1.5)
+	var ref_speed := 1.0
+	if gait != "idle":
+		var ref := {"walk": walk_speed, "jog": jog_speed, "run": run_speed}
+		ref_speed = float(ref[gait])
+		if (gait == "walk" or gait == "run") and loco[gait] == loco["jog"] and loco["jog"] != "":
+			ref_speed = jog_speed
+	var anim_scale := 1.0 if gait == "idle" else clampf(speed / ref_speed, 0.55, 1.55)
 	_play_gait(gait, anim_scale)
 
 	if state_label:
